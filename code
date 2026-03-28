@@ -1,0 +1,65 @@
+CREATE TABLE patients (
+    patient_id VARCHAR(10),
+    patient_name VARCHAR(50),
+    age INT,
+    city VARCHAR(50)
+);
+
+CREATE TABLE doctors (
+    doctor_id VARCHAR(10),
+    doctor_name VARCHAR(50),
+    department VARCHAR(50)
+);
+
+CREATE TABLE appointments (
+    appointment_id VARCHAR(10),
+    patient_id VARCHAR(10),
+    doctor_id VARCHAR(10),
+    appointment_date DATE,
+    fees INT
+);
+
+INSERT INTO patients VALUES
+('P101','Amit',25,'Delhi'),
+('P102','Riya',30,'Mumbai'),
+('P103','Karan',28,'Bangalore'),
+('P104','Sneha',35,'Delhi');
+
+INSERT INTO doctors VALUES
+('D101','Dr. Mehta','Cardiology'),
+('D102','Dr. Sharma','Dermatology'),
+('D103','Dr. Verma','Orthopedics');
+
+INSERT INTO appointments VALUES
+('A101','P101','D101','2026-01-10',1000),
+('A102','P102','D102','2026-01-12',800),
+('A103','P101','D103','2026-01-15',1200),
+('A104','P103','D101','2026-01-18',1000),
+('A105','P104','D102','2026-01-20',800),
+('A106','P101','D101','2026-01-25',1000);
+
+SELECT SUM(fees) AS total_revenue
+FROM appointments;
+
+SELECT d.doctor_name, COUNT(a.appointment_id) AS total_appointments
+FROM doctors d
+JOIN appointments a ON d.doctor_id = a.doctor_id
+GROUP BY d.doctor_name
+ORDER BY total_appointments DESC;
+
+SELECT p.patient_name, COUNT(a.appointment_id) AS visit_count
+FROM patients p
+JOIN appointments a ON p.patient_id = a.patient_id
+GROUP BY p.patient_name
+HAVING COUNT(a.appointment_id) > 1;
+
+SELECT d.department, SUM(a.fees) AS department_revenue
+FROM doctors d
+JOIN appointments a ON d.doctor_id = a.doctor_id
+GROUP BY d.department
+ORDER BY department_revenue DESC;
+
+SELECT p.patient_name, d.doctor_name, d.department, a.appointment_date
+FROM appointments a
+JOIN patients p ON a.patient_id = p.patient_id
+JOIN doctors d ON a.doctor_id = d.doctor_id;
